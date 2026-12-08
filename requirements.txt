@@ -6,3 +6,5 @@ pandas>=2.0
 plotly>=5.18
 google-api-python-client>=2.100
 google-auth>=2.23
+fastapi>=0.110
+uvicorn>=0.27

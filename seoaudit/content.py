@@ -2,10 +2,26 @@
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 from .crawler import PageData
 from .utils import is_internal
+
+VOWEL_GROUP_RE = re.compile(r"[aiueo]+", re.IGNORECASE)
+
+
+def readability_score(text: str) -> float:
+    """Skor 0-100 (makin tinggi makin mudah dibaca), rumus ala Flesch yang disesuaikan untuk Bahasa Indonesia.
+    shortcut: suku kata dihitung dari gugus vokal, bukan kamus resmi; kalibrasi dengan teks nyata sebelum dijadikan keputusan."""
+    sentences = [s for s in re.split(r"[.!?]+", text or "") if s.strip()]
+    words = re.findall(r"[^\W\d_]+", text or "")
+    if not sentences or not words:
+        return 0.0
+    syllables = sum(max(1, len(VOWEL_GROUP_RE.findall(w))) for w in words)
+    score = 206.835 - 1.015 * (len(words) / len(sentences)) - 84.6 * (syllables / len(words))
+    return round(max(0.0, min(100.0, score)), 1)
 
 
 def heading_skips(levels: list[int]) -> int:
@@ -35,6 +51,7 @@ def content_metrics(page: PageData, start_url: str) -> dict:
         "link_internal": internal,
         "link_eksternal": len(page.links) - internal,
         "lompatan_heading": heading_skips(page.heading_levels),
+        "skor_keterbacaan": readability_score(page.text),
     }
     for i in range(1, 7):
         row[f"h{i}"] = len(page.headings.get(f"h{i}", []))
@@ -44,7 +61,7 @@ def content_metrics(page: PageData, start_url: str) -> dict:
 def content_table(pages: list[PageData], start_url: str) -> pd.DataFrame:
     rows = [content_metrics(p, start_url) for p in pages if p.auditable]
     cols = ["url", "jumlah_kata", "paragraf", "rasio_teks_html_persen", "gambar", "gambar_tanpa_alt",
-            "cakupan_alt_persen", "link_internal", "link_eksternal", "lompatan_heading",
+            "cakupan_alt_persen", "link_internal", "link_eksternal", "lompatan_heading", "skor_keterbacaan",
             "h1", "h2", "h3", "h4", "h5", "h6"]
     return pd.DataFrame(rows, columns=cols)
 

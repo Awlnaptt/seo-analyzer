@@ -11,7 +11,7 @@ from .audit import (RULES, SEVERITY_ORDER, PageAudit, audit_site, category_score
                     site_score)
 from .content import content_table, missing_alt_images
 from .crawler import CrawlConfig, Crawler, CrawlResult
-from .keywords import page_top_keywords, target_keyword_table, top_keywords, top_phrases
+from .keywords import keyword_cannibalization, page_top_keywords, target_keyword_table, top_keywords, top_phrases
 from .links import LinkCheck, check_links
 
 Progress = Callable[[str, float, str], None]  # (tahap, 0..1, keterangan)
@@ -37,6 +37,7 @@ class AuditResult:
     categories_df: pd.DataFrame
     rules_df: pd.DataFrame
     gsc: dict = field(default_factory=dict)   # diisi tab Search Console
+    kanibal_df: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     @property
     def summary(self) -> dict:
@@ -189,4 +190,5 @@ def run_audit(
         targets_df=target_keyword_table(crawl.pages, targets),
         categories_df=category_scores(audits),
         rules_df=rules_table(audits),
+        kanibal_df=keyword_cannibalization(crawl.pages, targets),
     )

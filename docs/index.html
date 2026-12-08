@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO Analyzer</title>
+  <meta name="description" content="Aplikasi analisis SEO berbasis Python: crawler, audit teknis, cek tautan rusak, analisis keyword dan konten, serta skor SEO.">
+</head>
+<body>
+  <main>
+    <h1>SEO Analyzer</h1>
+    <p>Aplikasi analisis SEO berbasis Python dan Streamlit. Aplikasi ini berjalan di komputer kamu, jadi halaman ini hanya berisi dokumentasi.</p>
+    <h2>Fitur</h2>
+    <ul>
+      <li>Crawler untuk satu situs, patuh robots.txt.</li>
+      <li>Audit teknis: title, meta description, H1, canonical, HTTPS, Open Graph, dan structured data.</li>
+      <li>Cek tautan rusak internal dan eksternal.</li>
+      <li>Analisis keyword, deteksi keyword kanibal, dan skor keterbacaan.</li>
+      <li>Skor SEO 0-100 per halaman dan per situs.</li>
+      <li>Export laporan ke CSV, JSON, atau ZIP, serta API FastAPI.</li>
+    </ul>
+    <h2>Menjalankan</h2>
+    <pre><code>pip install -r requirements.txt
+streamlit run app.py
+# atau API:
+uvicorn api:app --reload</code></pre>
+    <p>Crawl hanya website milik sendiri atau yang sudah diizinkan.</p>
+  </main>
+</body>
+</html>

@@ -11,7 +11,9 @@ from seoaudit import gsc
 from seoaudit.analysis import run_audit
 from seoaudit.audit import RULES, grade
 from seoaudit.crawler import CrawlConfig
-from seoaudit.keywords import count_phrase, parse_targets
+from seoaudit.content import readability_score
+from seoaudit.crawler import PageData
+from seoaudit.keywords import count_phrase, keyword_cannibalization, parse_targets, stem_id
 from seoaudit.report import build_json_report, save_all, zip_bytes
 from seoaudit.utils import is_internal, looks_like_html, normalize_url
 from tests.fixture_site import start_server
@@ -36,6 +38,26 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(parse_targets("Kopi Arabika, kopi  gayo,kopi arabika"), ["kopi arabika", "kopi gayo"])
         self.assertEqual(count_phrase("Kopi arabika-gayo, KOPI ARABIKA!", "kopi arabika"), 2)
         self.assertEqual(count_phrase("kopikopi", "kopi"), 0)
+
+    def test_stem_id(self):
+        self.assertEqual(stem_id("kopinya"), "kopi")
+        self.assertEqual(stem_id("berkopi"), "kopi")
+        self.assertEqual(stem_id("kopi"), "kopi")
+
+    def test_readability(self):
+        self.assertEqual(readability_score(""), 0.0)
+        self.assertGreater(readability_score("Kopi enak. Kopi baik."),
+                           readability_score("Keterbacaan metodologis membutuhkan pemahaman mendalam terhadap konsep."))
+
+    def test_cannibalization(self):
+        def page(url):
+            return PageData(url=url, final_url=url, depth=0, status=200, is_html=True,
+                            text="kopi arabika gayo enak kopi arabika")
+        pages = [page("https://x.com/a"), page("https://x.com/b")]
+        df = keyword_cannibalization(pages, ["kopi arabika"])
+        self.assertEqual(list(df["keyword"]), ["kopi arabika"])
+        self.assertEqual(int(df.iloc[0]["jumlah_halaman"]), 2)
+        self.assertTrue(keyword_cannibalization(pages[:1], ["kopi arabika"]).empty)
 
     def test_grade(self):
         self.assertEqual([grade(s) for s in (95, 85, 75, 60, 10)], ["A", "B", "C", "D", "E"])

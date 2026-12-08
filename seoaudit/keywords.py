@@ -42,8 +42,27 @@ def content_tokens(text: str) -> list[str]:
     return [t for t in tokenize(text) if t not in STOPWORDS]
 
 
-def top_keywords(pages: list[PageData], n: int = 30) -> pd.DataFrame:
-    """Kata terbanyak di seluruh situs (tanpa stopword)."""
+PARTIKEL_AKHIR_ID = ("nya", "lah", "kah", "pun", "ku", "mu")
+AWALAN_ID = ("meng", "peng", "men", "mem", "pen", "ber", "ter", "per", "me", "pe", "di", "ke", "se")
+
+
+def stem_id(word: str) -> str:
+    """Stemmer ringan Bahasa Indonesia: buang partikel akhir lalu awalan umum.
+    shortcut: aturan sederhana, bukan Sastrawi; bentuk seperti 'mengopi' belum dikenali penuh, upgrade bila hasilnya sering meleset."""
+    w = word
+    for s in PARTIKEL_AKHIR_ID:
+        if w.endswith(s) and len(w) - len(s) >= 4:
+            w = w[: -len(s)]
+            break
+    for p in AWALAN_ID:
+        if w.startswith(p) and len(w) - len(p) >= 4:
+            w = w[len(p):]
+            break
+    return w
+
+
+def top_keywords(pages: list[PageData], n: int = 30, stem: bool = False) -> pd.DataFrame:
+    """Kata terbanyak di seluruh situs (tanpa stopword). stem=True menggabungkan bentuk berimbuhan."""
     total = Counter()
     doc_freq = Counter()
     total_words = 0
@@ -53,6 +72,8 @@ def top_keywords(pages: list[PageData], n: int = 30) -> pd.DataFrame:
         all_tokens = tokenize(p.text)
         total_words += len(all_tokens)
         toks = [t for t in all_tokens if t not in STOPWORDS]
+        if stem:
+            toks = [stem_id(t) for t in toks]
         total.update(toks)
         doc_freq.update(set(toks))
     rows = [
@@ -136,6 +157,20 @@ def target_keyword_table(pages: list[PageData], targets: list[str]) -> pd.DataFr
     cols = ["url", "keyword", "jumlah", "density_persen", "di_title", "di_meta_description",
             "di_h1", "di_url", "di_100_kata_awal"]
     return pd.DataFrame(rows, columns=cols)
+
+
+def keyword_cannibalization(pages: list[PageData], targets: list[str]) -> pd.DataFrame:
+    """Target keyword yang focus keyword-nya ada di lebih dari satu halaman (halaman saling memperebutkan)."""
+    by_kw: dict[str, list[str]] = {}
+    for p in pages:
+        if not p.auditable:
+            continue
+        best = focus_keyword(p, targets)
+        if best:
+            by_kw.setdefault(best["keyword"], []).append(p.final_url)
+    rows = [{"keyword": kw, "jumlah_halaman": len(urls), "halaman": " | ".join(urls)}
+            for kw, urls in by_kw.items() if len(urls) > 1]
+    return pd.DataFrame(rows, columns=["keyword", "jumlah_halaman", "halaman"])
 
 
 def focus_keyword(page: PageData, targets: list[str]) -> dict | None:
