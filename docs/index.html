@@ -4,36 +4,105 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SEO Analyzer</title>
-  <meta name="description" content="Aplikasi analisis SEO berbasis Python: crawler, audit teknis, cek tautan rusak, analisis keyword dan konten, serta skor SEO.">
+  <meta name="description" content="SEO Analyzer: crawler, audit teknis, cek tautan rusak, analisis keyword dan kanibal, skor keterbacaan, dan skor SEO 0-100 untuk satu situs.">
   <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; background: #f9fafb; margin: 0; }
-    main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem; background: #fff; min-height: 100vh; line-height: 1.6; }
-    h1 { margin-top: 0; }
-    h2 { margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: .3rem; }
-    pre { background: #111827; color: #e5e7eb; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    :root { --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --brand: #2563eb; --bg: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; line-height: 1.6; }
+    a { color: var(--brand); text-decoration: none; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+    .logo { font-weight: 700; color: var(--ink); }
+    nav a { color: var(--muted); margin-left: 1.25rem; font-size: .95rem; }
+    .hero { padding: 5rem 0 4rem; background: var(--bg); }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 1rem; }
+    .hero p { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 0 2rem; }
+    .btn { display: inline-block; padding: .7rem 1.2rem; border-radius: 8px; font-weight: 600; margin-right: .6rem; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-ghost { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+    section { padding: 3.5rem 0; }
+    section h2 { font-size: 1.7rem; margin: 0 0 .5rem; }
+    section > .wrap > p.lead { color: var(--muted); margin: 0 0 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+    .steps li { counter-increment: step; padding: 1rem 0 1rem 3rem; position: relative; border-bottom: 1px solid var(--line); }
+    .steps li::before { content: counter(step); position: absolute; left: 0; top: .9rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1.1rem 1.25rem; border-radius: 10px; overflow-x: auto; font-size: .92rem; }
     code { font-family: ui-monospace, Consolas, monospace; }
-    li { margin: .3rem 0; }
+    .note { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: .9rem 1rem; border-radius: 10px; font-size: .95rem; margin-top: 1.5rem; }
+    footer { border-top: 1px solid var(--line); padding: 2rem 0; color: var(--muted); font-size: .9rem; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>SEO Analyzer</h1>
-    <p>Aplikasi analisis SEO berbasis Python dan Streamlit. Aplikasi ini berjalan di komputer kamu, jadi halaman ini hanya berisi dokumentasi.</p>
-    <h2>Fitur</h2>
-    <ul>
-      <li>Crawler untuk satu situs, patuh robots.txt.</li>
-      <li>Audit teknis: title, meta description, H1, canonical, HTTPS, Open Graph, dan structured data.</li>
-      <li>Cek tautan rusak internal dan eksternal.</li>
-      <li>Analisis keyword, deteksi keyword kanibal, dan skor keterbacaan.</li>
-      <li>Skor SEO 0-100 per halaman dan per situs.</li>
-      <li>Export laporan ke CSV, JSON, atau ZIP, serta API FastAPI.</li>
-    </ul>
-    <h2>Menjalankan</h2>
-    <pre><code>pip install -r requirements.txt
+  <header>
+    <div class="wrap">
+      <span class="logo">SEO Analyzer</span>
+      <nav>
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#menjalankan">Menjalankan</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Audit SEO satu situs,<br>dari komputermu sendiri.</h1>
+      <p>Crawler, audit teknis, cek tautan rusak, analisis keyword dan kanibal, serta skor SEO 0-100 per halaman dan per situs. Dibangun dengan Python dan Streamlit.</p>
+      <a class="btn btn-primary" href="https://github.com/Awlnaptt/seo-analyzer">Lihat kode di GitHub</a>
+      <a class="btn btn-ghost" href="#menjalankan">Cara menjalankan</a>
+    </div>
+  </section>
+
+  <section id="fitur">
+    <div class="wrap">
+      <h2>Fitur</h2>
+      <p class="lead">Semua yang dibutuhkan untuk audit SEO teknis dan konten, dalam satu aplikasi.</p>
+      <div class="grid">
+        <div class="card"><h3>Crawler</h3><p>Menelusuri satu situs, patuh robots.txt, dan mencatat redirect serta waktu respons.</p></div>
+        <div class="card"><h3>Audit teknis</h3><p>Title, meta description, H1, canonical, HTTPS, noindex, Open Graph, dan structured data.</p></div>
+        <div class="card"><h3>Cek tautan rusak</h3><p>Memeriksa tautan internal dan eksternal secara paralel.</p></div>
+        <div class="card"><h3>Analisis keyword</h3><p>Kata dan frasa dominan, density, dan posisi target keyword di setiap halaman.</p></div>
+        <div class="card"><h3>Deteksi kanibal</h3><p>Menandai halaman yang saling memperebutkan keyword yang sama.</p></div>
+        <div class="card"><h3>Skor SEO</h3><p>Skor 0-100 per halaman dan per situs, lengkap dengan grade A sampai E.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara-kerja" style="background: var(--bg);">
+    <div class="wrap">
+      <h2>Cara kerja</h2>
+      <p class="lead">Tiga langkah dari URL sampai laporan.</p>
+      <ol class="steps">
+        <li><strong>Masukkan URL</strong><br>Isi alamat situs dan target keyword yang ingin kamu pantau.</li>
+        <li><strong>Crawl dan audit</strong><br>Aplikasi menelusuri halaman, memeriksa elemen SEO, dan mencari tautan rusak.</li>
+        <li><strong>Baca laporan</strong><br>Lihat skor, isu per halaman, dan export ke CSV, JSON, atau ZIP.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="menjalankan">
+    <div class="wrap">
+      <h2>Menjalankan</h2>
+      <p class="lead">Butuh Python 3.10 atau lebih baru.</p>
+      <pre><code># Pasang dependensi
+pip install -r requirements.txt
+
+# Dashboard di http://localhost:8501
 streamlit run app.py
-# atau API:
+
+# Atau API di http://127.0.0.1:8000/docs
 uvicorn api:app --reload</code></pre>
-    <p>Crawl hanya website milik sendiri atau yang sudah diizinkan.</p>
-  </main>
+      <div class="note">Crawl hanya website milik sendiri atau yang sudah diizinkan. Biarkan opsi patuh robots.txt tetap aktif.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">SEO Analyzer · Dibuat dengan Python, Streamlit, dan FastAPI.</div>
+  </footer>
 </body>
 </html>
